@@ -1,8 +1,8 @@
 {
-  "version": "1.4.1",
+  "version": "2.0.0",
   "name": "PhotoStudio AI",
-  "release_date": "2026-09-28",
-  "changelog": "Added SutonnyMJ (সুতোন্নি এমজে - বিজয় ANSI) font engine with live Unicode ⇄ Bijoy converter, font size control, and native SutonnyMJ MS Word (.doc) export",
+  "release_date": "2026-12-11",
+  "changelog": "Added Unique Commercial Studio Dashboard, Batch Passport & Stamp Studio (10+ customers), Joint Photo (1.6x1.5), NID Card A4 Studio, 4-Corner Document A4 Scanner, Local Wi-Fi QR Phone Upload, Govt Job KB Resizer, and Multi-Image PDF Combiner",
   "repo_url": "https://github.com/telemy464-arch/PhotoStudioAI",
   "update_url": "https://raw.githubusercontent.com/telemy464-arch/PhotoStudioAI/main/version.json",
   "files_to_update": [
@@ -13,6 +13,10 @@
     "fonts/SutonnyMJ.ttf",
     "js/bijoy_converter.js",
     "js/composer.js",
+    "js/qr.js",
+    "js/batch_studio.js",
+    "js/doc_tools.js",
+    "js/utility_tools.js",
     "js/app.js",
     "js/camera.js",
     "js/enhancer.js",

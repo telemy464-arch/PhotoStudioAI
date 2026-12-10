@@ -6,7 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   // App State
   const state = {
-    currentMode: 'upload', // 'upload' | 'camera' | 'editor'
+    currentMode: 'dashboard', // 'dashboard' | 'batch' | 'upload' | 'camera' | 'editor' | 'joint' | 'nid' | 'docscan' | 'compose' | 'utility'
     rawSourceImage: null, // HTMLImageElement or HTMLCanvasElement
     bgProcessedImage: null, // Cutout composite canvas
     personCutout: null, // Isolated transparent person cutout
@@ -40,6 +40,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const cameraSection = document.getElementById('camera-section');
   const editorSection = document.getElementById('editor-section');
   const composeSection = document.getElementById('compose-section');
+  const dashboardSection = document.getElementById('dashboard-section');
+  const batchSection = document.getElementById('batch-section');
+  const jointSection = document.getElementById('joint-section');
+  const nidSection = document.getElementById('nid-section');
+  const docscanSection = document.getElementById('docscan-section');
+  const utilitySection = document.getElementById('utility-section');
+  const legacyModeTabs = document.getElementById('legacy-mode-tabs');
   const photoFileInput = document.getElementById('photo-file-input');
   const dropZone = document.getElementById('drop-zone');
   const loadSampleBtn = document.getElementById('load-sample-btn');
@@ -163,26 +170,67 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
-  // Mode Switching
+  // Mode Switching & Studio Dashboard Navigation + Stats
   // -------------------------------------------------------------
-  const TAB_ACTIVE_CLASS = 'flex items-center justify-center space-x-1.5 sm:space-x-2 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-brand-600 text-white shadow-sm cursor-pointer';
-  const TAB_INACTIVE_CLASS = 'flex items-center justify-center space-x-1.5 sm:space-x-2 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer';
+  const TAB_ACTIVE_CLASS = 'flex items-center justify-center space-x-1.5 sm:space-x-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-brand-600 text-white shadow-sm cursor-pointer';
+  const TAB_INACTIVE_CLASS = 'flex items-center justify-center space-x-1.5 sm:space-x-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer';
+  const NAV_ACTIVE_CLASS = 'studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200 transition cursor-pointer';
+  const NAV_INACTIVE_CLASS = 'studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition cursor-pointer';
 
-  function setMode(mode) {
+  function setMode(mode, options = {}) {
     state.currentMode = mode;
 
-    // Reset tabs
+    // Reset sub-tabs & sidebar buttons
     if (tabUploadBtn) tabUploadBtn.className = TAB_INACTIVE_CLASS;
     if (tabCameraBtn) tabCameraBtn.className = TAB_INACTIVE_CLASS;
     if (tabComposeBtn) tabComposeBtn.className = TAB_INACTIVE_CLASS;
 
-    // Hide all sections first
-    if (uploadSection) uploadSection.classList.add('hidden');
-    if (cameraSection) cameraSection.classList.add('hidden');
-    if (editorSection) editorSection.classList.add('hidden');
-    if (composeSection) composeSection.classList.add('hidden');
+    document.querySelectorAll('.studio-nav-btn').forEach((btn) => {
+      const m = btn.getAttribute('data-nav-mode');
+      const isMatch = m === mode || (mode === 'camera' && m === 'upload') || (mode === 'editor' && m === 'upload');
+      btn.className = isMatch ? NAV_ACTIVE_CLASS : NAV_INACTIVE_CLASS;
+    });
 
-    if (mode === 'upload') {
+    // Hide all sections first
+    [
+      dashboardSection,
+      batchSection,
+      uploadSection,
+      cameraSection,
+      editorSection,
+      jointSection,
+      nidSection,
+      docscanSection,
+      composeSection,
+      utilitySection,
+    ].forEach((sec) => {
+      if (sec) sec.classList.add('hidden');
+    });
+
+    if (legacyModeTabs) {
+      if (mode === 'upload' || mode === 'camera') legacyModeTabs.classList.remove('hidden');
+      else legacyModeTabs.classList.add('hidden');
+    }
+
+    if (mode === 'dashboard') {
+      if (dashboardSection) dashboardSection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'batch') {
+      if (batchSection) batchSection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'joint') {
+      if (jointSection) jointSection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'nid') {
+      if (nidSection) nidSection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'docscan') {
+      if (docscanSection) docscanSection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'utility') {
+      if (utilitySection) utilitySection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'upload') {
       if (tabUploadBtn) tabUploadBtn.className = TAB_ACTIVE_CLASS;
       if (uploadSection) uploadSection.classList.remove('hidden');
       window.cameraManager?.stopCamera();
@@ -194,10 +242,101 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tabComposeBtn) tabComposeBtn.className = TAB_ACTIVE_CLASS;
       if (composeSection) composeSection.classList.remove('hidden');
       window.cameraManager?.stopCamera();
+      if (options.composePreset) {
+        const chip = document.querySelector(`#composer-preset-chips button[data-preset="${options.composePreset}"]`);
+        if (chip) chip.click();
+      }
     } else if (mode === 'editor') {
       if (editorSection) editorSection.classList.remove('hidden');
       window.cameraManager?.stopCamera();
     }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.studioNav = { go: setMode };
+  window.loadSinglePhotoFromDataUrl = (dataUrl) => {
+    const img = new Image();
+    img.onload = () => processSourceImage(img);
+    img.src = dataUrl;
+  };
+
+  // Daily Studio Stats Manager (localStorage)
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadStudioStats() {
+    try {
+      const raw = localStorage.getItem('photostudio_daily_stats');
+      const parsed = raw ? JSON.parse(raw) : {};
+      const today = getTodayKey();
+      if (parsed.date !== today) {
+        return { date: today, todayJobs: 0, todayCopies: 0, totalJobs: parsed.totalJobs || 0 };
+      }
+      return parsed;
+    } catch (e) {
+      return { date: getTodayKey(), todayJobs: 0, todayCopies: 0, totalJobs: 0 };
+    }
+  }
+
+  function renderStudioStats() {
+    const s = loadStudioStats();
+    const tj = document.getElementById('stat-today-jobs');
+    const tc = document.getElementById('stat-today-copies');
+    const tot = document.getElementById('stat-total-jobs');
+    if (tj) tj.textContent = String(s.todayJobs || 0);
+    if (tc) tc.textContent = String(s.todayCopies || 0);
+    if (tot) tot.textContent = String(s.totalJobs || 0);
+  }
+
+  window.studioStats = {
+    record(_category, copies = 1) {
+      const s = loadStudioStats();
+      s.todayJobs = (s.todayJobs || 0) + 1;
+      s.todayCopies = (s.todayCopies || 0) + Math.max(1, parseInt(copies, 10) || 1);
+      s.totalJobs = (s.totalJobs || 0) + 1;
+      try {
+        localStorage.setItem('photostudio_daily_stats', JSON.stringify(s));
+      } catch (e) {}
+      renderStudioStats();
+    },
+  };
+  renderStudioStats();
+
+  // Bind all sidebar, dashboard card, and header navigation triggers
+  document.querySelectorAll('[data-nav-mode]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const targetMode = el.getAttribute('data-nav-mode');
+      const preset = el.getAttribute('data-compose-preset');
+      setMode(targetMode, preset ? { composePreset: preset } : {});
+    });
+  });
+
+  // Quick Service Search bar jump
+  const quickSearchInput = document.getElementById('studio-quick-search');
+  if (quickSearchInput) {
+    const handleQuickJump = () => {
+      const q = (quickSearchInput.value || '').toLowerCase();
+      if (!q) return;
+      if (q.includes('ব্যাচ') || q.includes('batch')) setMode('batch');
+      else if (q.includes('যৌথ') || q.includes('joint')) setMode('joint');
+      else if (q.includes('nid') || q.includes('আইডি')) setMode('nid');
+      else if (q.includes('ডকুমেন্ট') || q.includes('স্ক্যান')) setMode('docscan');
+      else if (q.includes('হাতের') || q.includes('word')) setMode('compose', { composePreset: 'ocr_handwriting' });
+      else if (q.includes('cv') || q.includes('সিভি')) setMode('compose', { composePreset: 'biodata_cv' });
+      else if (q.includes('কাগজ') || q.includes('কম্পোজ')) setMode('compose');
+      else if (q.includes('kb') || q.includes('pdf') || q.includes('টুল')) setMode('utility');
+      else if (q.includes('পাসপোর্ট') || q.includes('ক্যামেরা')) setMode('upload');
+      else return;
+      quickSearchInput.value = '';
+      quickSearchInput.blur();
+    };
+    quickSearchInput.addEventListener('change', handleQuickJump);
+    quickSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleQuickJump();
+    });
   }
 
   if (tabUploadBtn) tabUploadBtn.addEventListener('click', () => setMode('upload'));
@@ -1020,6 +1159,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Quick print passport
   quickPrintPassportBtn.addEventListener('click', () => {
     window.printExportManager.triggerDirectPrint(passportCanvas, stampCanvas, '4r_4_passport', true);
+    window.studioStats?.record('single', 4);
   });
 
   // Modal actions
@@ -1028,6 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cutMarks = sheetCutMarksCheckbox.checked;
     const fullSheet = window.printExportManager.generateSheetCanvas(passportCanvas, stampCanvas, layout, cutMarks);
     window.printExportManager.downloadSingle(fullSheet, 'jpg', `photo_print_sheet_${layout}`);
+    window.studioStats?.record('single', 1);
   });
 
   modalDownloadPdfBtn.addEventListener('click', async () => {
@@ -1035,6 +1176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cutMarks = sheetCutMarksCheckbox.checked;
     showLoading('পিডিএফ তৈরি হচ্ছে...', 'ল্যাব কোয়ালিটি ভেক্টর পেপার জেনারেট হচ্ছে');
     await window.printExportManager.exportPDF(passportCanvas, stampCanvas, layout, cutMarks);
+    window.studioStats?.record('single', 1);
     hideLoading();
   });
 
@@ -1042,6 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const layout = sheetLayoutSelect.value;
     const cutMarks = sheetCutMarksCheckbox.checked;
     window.printExportManager.triggerDirectPrint(passportCanvas, stampCanvas, layout, cutMarks);
+    window.studioStats?.record('single', 1);
   });
 
   // -------------------------------------------------------------
@@ -1140,6 +1283,7 @@ document.addEventListener('DOMContentLoaded', () => {
       toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
     }, 3800);
   }
+  window.showStudioToast = showStudioToast;
 
   async function copyTextToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1349,7 +1493,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Global Image Paste (Ctrl+V) Listener
   window.addEventListener('paste', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+    if (
+      e.target &&
+      (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)
+    ) {
       return;
     }
     const items = e.clipboardData && e.clipboardData.items;
@@ -1394,9 +1541,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         editorAiDrawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
+        if (state.currentMode !== 'upload') {
+          setMode('upload');
+        }
         const panel = document.getElementById('upload-ai-assistant-panel');
         if (panel) {
-          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
         }
       }
     });

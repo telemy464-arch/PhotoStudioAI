@@ -7,6 +7,9 @@ and background AI model pre-warming.
 import os
 import sys
 import io
+import json
+import uuid
+import base64
 import time
 import socket
 import threading
@@ -101,7 +104,41 @@ def preload_model_in_background():
     t.start()
 
 app = Flask(__name__, static_folder=BASE_DIR, static_url_path='')
+app.config['MAX_CONTENT_LENGTH'] = 64 * 1024 * 1024
 CORS(app)
+
+SERVER_PORT = 8000
+QR_SESSIONS = {}
+QR_LOCK = threading.Lock()
+QR_SESSION_TTL = 1800  # 30 minutes
+
+
+def get_local_ip():
+    """Detect best LAN IPv4 address for mobile QR upload over local Wi-Fi."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.5)
+            s.connect(('10.255.255.255', 1))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith('127.'):
+                return ip
+    except Exception:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip and not ip.startswith('127.'):
+            return ip
+    except Exception:
+        pass
+    return '127.0.0.1'
+
+
+def cleanup_qr_sessions():
+    """Remove expired QR upload sessions under QR_LOCK."""
+    now = time.time()
+    expired = [sid for sid, sess in QR_SESSIONS.items() if now - sess['created_at'] > QR_SESSION_TTL]
+    for sid in expired:
+        QR_SESSIONS.pop(sid, None)
 
 @app.route('/')
 def index():
@@ -844,6 +881,199 @@ def get_telemetry_stats():
         'badge_svg': 'https://hits.sh/photostudio-ai.telemy464-arch.github.io.svg'
     })
 
+
+@app.route('/api/qr-session', methods=['POST'])
+def create_qr_session():
+    """Create or refresh a local Wi-Fi QR upload session."""
+    data = request.get_json(silent=True) or {}
+    req_sid = (data.get('session_id') or '').strip()
+    local_ip = get_local_ip()
+    port = SERVER_PORT
+    if ':' in (request.host or ''):
+        try:
+            port = int(request.host.rsplit(':', 1)[1])
+        except ValueError:
+            pass
+
+    with QR_LOCK:
+        cleanup_qr_sessions()
+        if req_sid and req_sid in QR_SESSIONS:
+            sid = req_sid
+            QR_SESSIONS[sid]['created_at'] = time.time()
+        else:
+            sid = uuid.uuid4().hex[:10]
+            QR_SESSIONS[sid] = {
+                'created_at': time.time(),
+                'queue': [],
+                'total_received': 0,
+            }
+
+    upload_url = f"http://{local_ip}:{port}/mobile-upload/{sid}"
+    return jsonify({
+        'session_id': sid,
+        'upload_url': upload_url,
+        'local_ip': local_ip,
+        'port': port,
+    })
+
+
+@app.route('/api/qr-poll/<session_id>', methods=['GET'])
+def poll_qr_session(session_id):
+    """Return and clear newly uploaded images for a QR session."""
+    with QR_LOCK:
+        cleanup_qr_sessions()
+        sess = QR_SESSIONS.get(session_id)
+        if not sess:
+            return jsonify({'active': False, 'images': [], 'total_received': 0})
+        images = list(sess['queue'])
+        sess['queue'].clear()
+        total = sess['total_received']
+    return jsonify({'active': True, 'images': images, 'total_received': total})
+
+
+@app.route('/api/qr-upload/<session_id>', methods=['POST'])
+def upload_qr_images(session_id):
+    """Receive one or more images uploaded from a mobile device."""
+    with QR_LOCK:
+        sess = QR_SESSIONS.get(session_id)
+        if not sess:
+            return jsonify({'success': False, 'error': 'সেশনের মেয়াদ শেষ হয়েছে। পিসিতে নতুন QR কোড তৈরি করুন।'}), 404
+
+    files = request.files.getlist('images')
+    if not files:
+        single = request.files.get('image')
+        if single:
+            files = [single]
+    if not files:
+        return jsonify({'success': False, 'error': 'কোনো ছবি পাওয়া যায়নি।'}), 400
+
+    accepted = 0
+    for f in files[:25]:
+        try:
+            raw_bytes = f.read()
+            if not raw_bytes:
+                continue
+            img = Image.open(io.BytesIO(raw_bytes))
+            # Respect EXIF orientation if available
+            try:
+                from PIL import ImageOps
+                img = ImageOps.exif_transpose(img)
+            except Exception:
+                pass
+            if img.mode not in ('RGB', 'RGBA'):
+                img = img.convert('RGB')
+            # Downscale ultra-large phone photos cleanly for fast browser processing
+            max_dim = 2200
+            if max(img.size) > max_dim:
+                img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+            out_buf = io.BytesIO()
+            fmt = 'PNG' if img.mode == 'RGBA' else 'JPEG'
+            if fmt == 'JPEG':
+                img.save(out_buf, format='JPEG', quality=93)
+                mime = 'image/jpeg'
+            else:
+                img.save(out_buf, format='PNG')
+                mime = 'image/png'
+            b64 = base64.b64encode(out_buf.getvalue()).decode('ascii')
+            item = {
+                'id': uuid.uuid4().hex[:8],
+                'name': f.filename or f'phone_photo_{int(time.time())}.jpg',
+                'data_url': f'data:{mime};base64,{b64}',
+                'width': img.width,
+                'height': img.height,
+            }
+            with QR_LOCK:
+                if session_id in QR_SESSIONS:
+                    QR_SESSIONS[session_id]['queue'].append(item)
+                    QR_SESSIONS[session_id]['total_received'] += 1
+                    accepted += 1
+        except Exception as e:
+            print(f"[!] QR mobile upload decode error: {e}", flush=True)
+
+    if accepted == 0:
+        return jsonify({'success': False, 'error': 'ছবিগুলো পড়া যায়নি (JPG/PNG দিন)।'}), 400
+    return jsonify({'success': True, 'accepted': accepted})
+
+
+@app.route('/mobile-upload/<session_id>', methods=['GET'])
+def mobile_upload_page(session_id):
+    """Serve mobile-friendly Wi-Fi upload UI for scanning the desktop QR code."""
+    with QR_LOCK:
+        active = session_id in QR_SESSIONS
+    status_note = (
+        '<p class="ok">পিসির সাথে সংযুক্ত আছে — একসাথে একাধিক ছবি পাঠাতে পারবেন</p>'
+        if active
+        else '<p class="err">সেশন পাওয়া যায়নি বা মেয়াদ শেষ হয়েছে। পিসিতে নতুন QR কোড খুলুন।</p>'
+    )
+    html = f"""<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoStudio AI — ফোন থেকে ছবি পাঠান</title>
+  <style>
+    * {{ box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 18px; }}
+    .card {{ width: 100%; max-width: 440px; background: #ffffff; color: #0f172a; border-radius: 24px; padding: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.35); text-align: center; }}
+    .badge {{ display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }}
+    h1 {{ margin: 0 0 6px; font-size: 20px; }}
+    .sub {{ font-size: 13px; color: #475569; margin: 0 0 14px; }}
+    .ok {{ background: #ecfdf5; color: #047857; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }}
+    .err {{ background: #fef2f2; color: #b91c1c; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }}
+    .btn {{ display: block; width: 100%; padding: 15px; border: none; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }}
+    .btn-primary {{ background: linear-gradient(90deg, #2563eb, #4f46e5); color: #fff; }}
+    .btn-cam {{ background: #0f172a; color: #fff; }}
+    #status {{ margin-top: 14px; font-size: 13px; font-weight: 600; color: #334155; }}
+    .thumbs {{ display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }}
+    .thumbs img {{ width: 58px; height: 58px; object-fit: cover; border-radius: 10px; border: 2px solid #cbd5e1; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">PhotoStudio AI • Wi-Fi আপলোড</span>
+    <h1>ফোন থেকে পিসিতে ছবি পাঠান</h1>
+    <p class="sub">ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে একসাথে একাধিক ছবি বেছে নিন</p>
+    {status_note}
+    <input id="galleryInput" type="file" accept="image/*" multiple style="display:none" />
+    <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" />
+    <button class="btn btn-primary" onclick="document.getElementById('galleryInput').click()">গ্যালারি থেকে ছবি বাছুন (একাধিক)</button>
+    <button class="btn btn-cam" onclick="document.getElementById('camInput').click()">ক্যামেরা দিয়ে ছবি তুলুন</button>
+    <div id="status"></div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <script>
+    const sid = {json.dumps(session_id)};
+    const statusEl = document.getElementById('status');
+    const thumbsEl = document.getElementById('thumbs');
+    async function sendFiles(fileList) {{
+      if (!fileList || !fileList.length) return;
+      statusEl.textContent = fileList.length + 'টি ছবি পাঠানো হচ্ছে...';
+      const fd = new FormData();
+      for (const f of fileList) {{
+        fd.append('images', f, f.name);
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        thumbsEl.appendChild(img);
+      }}
+      try {{
+        const res = await fetch('/api/qr-upload/' + encodeURIComponent(sid), {{ method: 'POST', body: fd }});
+        const data = await res.json();
+        if (res.ok && data.success) {{
+          statusEl.innerHTML = '<span style="color:#059669">সফল! ' + data.accepted + 'টি ছবি পিসিতে পৌঁছে গেছে। আরও ছবি পাঠাতে পারেন।</span>';
+        }} else {{
+          statusEl.innerHTML = '<span style="color:#dc2626">' + (data.error || 'আপলোড ব্যর্থ হয়েছে') + '</span>';
+        }}
+      }} catch (e) {{
+        statusEl.innerHTML = '<span style="color:#dc2626">নেটওয়ার্ক ত্রুটি: একই Wi-Fi তে আছেন কি না দেখুন।</span>';
+      }}
+    }}
+    document.getElementById('galleryInput').addEventListener('change', e => sendFiles(e.target.files));
+    document.getElementById('camInput').addEventListener('change', e => sendFiles(e.target.files));
+  </script>
+</body>
+</html>"""
+    return html
+
 def find_free_port(start_port=8000):
     """Find an available port starting from start_port"""
     for port in range(start_port, start_port + 50):
@@ -867,8 +1097,10 @@ def launch_browser(port):
         webbrowser.open(url)
 
 def main():
+    global SERVER_PORT
     os.chdir(BASE_DIR)
     port = find_free_port(8000)
+    SERVER_PORT = port
 
     print("=" * 65, flush=True)
     print("  PhotoStudio AI - Passport & Stamp Photo Studio", flush=True)

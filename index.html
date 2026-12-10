@@ -48,82 +48,365 @@
 <body class="min-h-full flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
   
   <!-- Top Navigation Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <i class="fa-solid fa-id-card text-lg"></i>
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" data-nav-mode="dashboard" title="ড্যাশবোর্ডে ফিরে যান">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-layer-group text-lg"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">PhotoStudio AI</h1>
-          <p class="text-xs text-slate-500 mt-1">পাসপোর্ট ও স্ট্যাম্প ফটো মেকার (300 DPI Studio Quality)</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-none">PhotoStudio AI</h1>
+            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-indigo-100 text-indigo-700 uppercase">Pro</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">ডিজিটাল স্টুডিও ও কম্পিউটার শপ অ্যাসিস্ট্যান্ট</p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-2 sm:space-x-3">
-        <!-- AI Studio Assistant Launcher button -->
-        <button id="nav-ai-assistant-btn" type="button" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-sm transition cursor-pointer">
-          <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
-          <span class="hidden sm:inline">এআই স্টুডিও অ্যাসিস্ট্যান্ট</span>
-          <span class="sm:hidden">এআই অ্যাসিস্ট্যান্ট</span>
+      <!-- Quick Service Search / Command Jump -->
+      <div class="hidden md:flex flex-1 max-w-sm relative">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="studio-quick-search" type="text" list="studio-service-datalist" placeholder="সার্ভিস খুঁজুন (পাসপোর্ট, NID, ব্যাচ, যৌথ, CV, KB)..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-brand-500 text-xs text-slate-800 outline-none transition" />
+        <datalist id="studio-service-datalist">
+          <option value="ব্যাচ পাসপোর্ট (১০+ কাস্টমার)"></option>
+          <option value="একক পাসপোর্ট ও ক্যামেরা"></option>
+          <option value="যৌথ ছবি (১.৬×১.৫)"></option>
+          <option value="আইডি কার্ড (NID) A4"></option>
+          <option value="ডকুমেন্ট A4 স্ক্যানার"></option>
+          <option value="হাতের লেখা থেকে Word"></option>
+          <option value="সিভি তৈরি (CV)"></option>
+          <option value="রেডিমেড কাগজপত্র"></option>
+          <option value="ছবির KB কমানো ও PDF"></option>
+        </datalist>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <button type="button" data-open-qr="batch" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer" title="ফোন দিয়ে QR স্ক্যান করে ছবি পাঠান">
+          <i class="fa-solid fa-qrcode"></i>
+          <span class="hidden sm:inline">ফোন QR</span>
         </button>
 
-        <!-- Check Update button -->
+        <button id="nav-ai-assistant-btn" type="button" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+          <span class="hidden xl:inline">এআই স্টুডিও অ্যাসিস্ট্যান্ট</span>
+          <span class="xl:hidden">এআই</span>
+        </button>
+
         <button id="check-update-btn" type="button" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 border border-slate-200 shadow-sm transition cursor-pointer" title="সফটওয়্যার আপডেট চেক করুন">
           <i class="fa-solid fa-arrows-rotate text-indigo-600"></i>
-          <span id="nav-ver-text">v1.2.0</span>
+          <span id="nav-ver-text">v2.0.0</span>
           <span id="update-available-dot" class="w-2 h-2 rounded-full bg-rose-500 hidden animate-pulse"></span>
         </button>
 
-        <!-- Documentation button -->
-        <button id="open-docs-btn" type="button" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm transition">
+        <button id="open-docs-btn" type="button" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm transition cursor-pointer">
           <i class="fa-solid fa-book-open text-brand-600"></i>
-          <span>ডকুমেন্টেশন</span>
+          <span class="hidden lg:inline">গাইড</span>
         </button>
 
-        <!-- WhatsApp Link -->
-        <a href="https://wa.me/8801737929107" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition" title="Contact on WhatsApp: 01737929107">
+        <a href="https://wa.me/8801737929107" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition" title="Contact on WhatsApp: 01737929107">
           <i class="fa-brands fa-whatsapp text-sm"></i>
-          <span class="hidden md:inline">Contact us WhatsApp</span>
-          <span class="md:hidden">WhatsApp</span>
+          <span class="hidden 2xl:inline">WhatsApp</span>
         </a>
 
-        <!-- Facebook Link -->
-        <a href="https://www.facebook.com/Agpt2/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" title="Visit Facebook Profile">
+        <a href="https://www.facebook.com/Agpt2/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" title="Visit Facebook Profile">
           <i class="fa-brands fa-facebook-f text-sm"></i>
-          <span class="hidden md:inline">Facebook</span>
+          <span class="hidden 2xl:inline">Facebook</span>
         </a>
-
-        <!-- AI Status Badge -->
-        <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-          <span class="w-2 h-2 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-          AI Powered
-        </span>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- Main Workspace Shell (Left Studio Sidebar + Content Area) -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-5">
 
-    <!-- Mode Selector Tabs (Upload vs Live Camera vs Computer Compose) -->
-    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 max-w-xl mx-auto grid grid-cols-3 gap-1">
-      <button id="tab-upload-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-brand-600 text-white shadow-sm cursor-pointer">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span>১. ছবি আপলোড</span>
-      </button>
-      <button id="tab-camera-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
-        <i class="fa-solid fa-camera"></i>
-        <span>২. লাইভ ক্যামেরা</span>
-      </button>
-      <button id="tab-compose-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
-        <i class="fa-solid fa-file-pen text-indigo-500"></i>
-        <span>৩. কম্পিউটার কম্পোজ</span>
-      </button>
-    </div>
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside class="lg:w-64 flex-shrink-0">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3 lg:sticky lg:top-20 space-y-3">
+        <button type="button" data-nav-mode="dashboard" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-plus"></i>
+          <span>নতুন কাজ / হোম</span>
+        </button>
 
-    <!-- SECTION 1: PHOTO UPLOAD VIEW -->
-    <section id="upload-section" class="space-y-6">
+        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0" aria-label="Studio Navigation">
+          <button type="button" data-nav-mode="dashboard" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-house w-4 text-center"></i><span>ড্যাশবোর্ড</span></span>
+          </button>
+
+          <button type="button" data-nav-mode="batch" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-users w-4 text-center text-indigo-600"></i><span>ব্যাচ পাসপোর্ট (১০+)</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-100 text-emerald-700">নতুন</span>
+          </button>
+
+          <button type="button" data-nav-mode="upload" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-tie w-4 text-center text-blue-600"></i><span>একক পাসপোর্ট ও ক্যামেরা</span></span>
+          </button>
+
+          <button type="button" data-nav-mode="joint" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-group w-4 text-center text-pink-600"></i><span>যৌথ ছবি (১.৬"×১.৫")</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-pink-100 text-pink-700">নতুন</span>
+          </button>
+
+          <button type="button" data-nav-mode="nid" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-address-card w-4 text-center text-amber-600"></i><span>আইডি কার্ড (NID) A4</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-700">নতুন</span>
+          </button>
+
+          <button type="button" data-nav-mode="docscan" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-invoice w-4 text-center text-cyan-600"></i><span>ডকুমেন্ট A4 স্ক্যান</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-cyan-100 text-cyan-700">নতুন</span>
+          </button>
+
+          <button type="button" data-nav-mode="compose" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-word w-4 text-center text-purple-600"></i><span>কম্পোজ, CV ও হাতের লেখা</span></span>
+          </button>
+
+          <button type="button" data-nav-mode="utility" class="studio-nav-btn flex-shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-screwdriver-wrench w-4 text-center text-emerald-600"></i><span>KB রিসাইজ ও PDF টুলস</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-100 text-indigo-700">নতুন</span>
+          </button>
+        </nav>
+
+        <div class="hidden lg:block pt-3 border-t border-slate-100 space-y-2">
+          <button type="button" data-open-qr="batch" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>ফোন থেকে ছবি নিন (QR)</span>
+          </button>
+          <div class="flex items-center justify-between px-2 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>অফলাইন AI প্রস্তুত</span>
+            </span>
+            <span class="font-bold text-slate-700">300 DPI</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <main class="flex-1 min-w-0 space-y-6">
+
+      <!-- SECTION 0: UNIQUE COMMERCIAL STUDIO DASHBOARD -->
+      <section id="dashboard-section" class="space-y-6">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-indigo-500/25 relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-indigo-200 border border-white/15">
+                <i class="fa-solid fa-bolt text-amber-300"></i>
+                <span>সব স্টুডিও ও কম্পিউটার শপ সেবা এক জায়গায় — ১০০% অফলাইন &amp; AI চালিত</span>
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                স্বাগতম! আজ কাস্টমারের কোন কাজটি করবেন?
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                নিচের যেকোনো সার্ভিস কার্ডে ক্লিক করুন — একসাথে ১০+ জনের পাসপোর্ট ছবি, যৌথ ছবি, NID A4, বাঁকা ডকুমেন্ট সোজা করা, হাতের লেখা থেকে Word, বা চাকরির ছবির KB কমানো সব কাজ হবে কয়েক সেকেন্ডে।
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 flex-shrink-0">
+              <button type="button" data-nav-mode="batch" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-users"></i>
+                <span>ব্যাচ পাসপোর্ট শুরু করুন</span>
+              </button>
+              <button type="button" data-open-qr="batch" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/20 flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-qrcode text-emerald-300"></i>
+                <span>ফোন QR স্ক্যান</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10 text-xs">
+            <div class="flex items-center gap-2.5 bg-white/5 rounded-2xl p-3">
+              <span class="w-7 h-7 rounded-xl bg-blue-500/30 text-blue-200 font-extrabold flex items-center justify-center flex-shrink-0">১</span>
+              <span>সার্ভিস কার্ড বেছে নিয়ে ছবি বা ডকুমেন্ট দিন (পিসি বা ফোন QR দিয়ে)</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white/5 rounded-2xl p-3">
+              <span class="w-7 h-7 rounded-xl bg-indigo-500/30 text-indigo-200 font-extrabold flex items-center justify-center flex-shrink-0">২</span>
+              <span>অটো AI ব্যাকগ্রাউন্ড, এনহ্যান্স বা কপি সংখ্যা (`+`/`-`) ঠিক করুন</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white/5 rounded-2xl p-3">
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/30 text-emerald-200 font-extrabold flex items-center justify-center flex-shrink-0">৩</span>
+              <span>A4 বা 4R শিটে সরাসরি প্রিন্ট, PDF অথবা JPG ডাউনলোড করুন</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-brand-600 text-white text-xs flex items-center justify-center">১</span>
+              <span>নতুন কাজ শুরু করুন (সার্ভিস বেছে নিন)</span>
+            </h3>
+            <span class="text-xs text-slate-500">ক্লিক করলেই সরাসরি টুলে চলে যাবে</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <button type="button" data-nav-mode="batch" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-brand-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">সবচেয়ে দ্রুত</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">ব্যাচ পাসপোর্ট (১০+ ছবি)</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">একাধিক কাস্টমারের ছবি একসাথে আপলোড করে সবার কপি এক A4 শিটে সাজান</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="upload" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-indigo-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-id-badge"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">এডিটর + ক্যামেরা</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">একক পাসপোর্ট ও ক্যামেরা</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">লাইভ ওয়েবক্যাম, ব্রাশ ইরেজার, স্কিন হিলিং ও নিখুঁত পেন-কাট এডিটর</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="joint" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-pink-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-user-group"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-700">নতুন</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">যৌথ ছবি (Joint Photo)</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">দুজনের আলাদা ২টি ছবি এক ফ্রেমে (১.৬"×১.৫") বসিয়ে A4 শিটে প্রিন্ট</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="nid" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-amber-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-address-card"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">নতুন</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">আইডি কার্ড (NID) A4</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">NID/স্মার্ট কার্ডের সামনে-পেছন এক A4 পাতায় ও পরিষ্কার ফটোকপি মোড</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="docscan" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-cyan-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-file-invoice"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-700">৪-কোণা সোজা</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">ডকুমেন্ট A4 স্ক্যানার</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">মোবাইলে তোলা বাঁকা দলিল বা কাগজ সোজা ও সাদা-কালো পরিষ্কার করে A4</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="compose" data-compose-preset="ocr_handwriting" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-purple-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-file-word"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">AI + SutonnyMJ</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">হাতের লেখা → Word</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">হাতের লেখা বা ছবির স্ক্যান থেকে সরাসরি বাংলা/ইংরেজি Word ফাইল তৈরি</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="compose" data-compose-preset="biodata_cv" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-emerald-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">CV ও কাগজপত্র</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">সিভি ও রেডিমেড কাগজপত্র</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">১ ক্লিকে CV, ছুটির দরখাস্ত, চুক্তিপত্র ও অভিজ্ঞতার প্রত্যয়নপত্র তৈরি</p>
+              </div>
+            </button>
+
+            <button type="button" data-nav-mode="utility" class="studio-card-hover text-left bg-white rounded-3xl p-5 border border-slate-200 hover:border-rose-400 shadow-xs space-y-3 cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                  <i class="fa-solid fa-compress"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">নতুন</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">ছবি KB ও PDF টুলস</h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">চাকরির ছবি (300×300), স্বাক্ষর (300×80), KB কমানো ও ছবি→PDF</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500">আজকের কাজ</p>
+              <p id="stat-today-jobs" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
+              <i class="fa-solid fa-briefcase"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500">মোট কপি প্রিন্ট / PDF</p>
+              <p id="stat-today-copies" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
+              <i class="fa-solid fa-print"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500">সর্বমোট কাজ (সব দিন)</p>
+              <p id="stat-total-jobs" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500">ফোন QR আপলোড</p>
+              <button type="button" data-open-qr="batch" class="text-xs font-extrabold text-brand-600 hover:underline mt-1 cursor-pointer">QR স্ক্যান চালু করুন →</button>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base">
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Selector Sub-Tabs (Shown inside Single Passport / Camera quick toggle) -->
+      <div id="legacy-mode-tabs" class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 max-w-xl mx-auto grid grid-cols-3 gap-1 hidden">
+        <button id="tab-upload-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-brand-600 text-white shadow-sm cursor-pointer">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>১. ছবি আপলোড</span>
+        </button>
+        <button id="tab-camera-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+          <i class="fa-solid fa-camera"></i>
+          <span>২. লাইভ ক্যামেরা</span>
+        </button>
+        <button id="tab-compose-btn" class="flex items-center justify-center space-x-1.5 sm:space-x-2 py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+          <i class="fa-solid fa-file-pen text-indigo-500"></i>
+          <span>৩. কম্পিউটার কম্পোজ</span>
+        </button>
+      </div>
+
+      <!-- SECTION 1: PHOTO UPLOAD VIEW -->
+      <section id="upload-section" class="hidden space-y-6">
       <div class="max-w-2xl mx-auto bg-white rounded-3xl p-8 border-2 border-dashed border-slate-300 hover:border-brand-500 transition-all text-center shadow-sm hover:shadow-md cursor-pointer relative group" id="drop-zone">
         <input type="file" id="photo-file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
         
@@ -302,6 +585,403 @@
               </p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: BATCH MULTI-CUSTOMER PASSPORT & STAMP STUDIO -->
+    <section id="batch-section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ব্যাচ পাসপোর্ট ও স্ট্যাম্প স্টুডিও (একসাথে ১০+ কাস্টমার)</h2>
+            <span id="batch-total-copies-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">মোট 0 কপি</span>
+          </div>
+          <p id="batch-progress-summary" class="text-xs text-slate-500 mt-0.5">একাধিক ছবি যোগ করুন — অটোমেটিক তৈরি হবে</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-open-qr="batch" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-qrcode"></i><span>ফোন থেকে ছবি নিন (QR)</span>
+          </button>
+          <button type="button" id="batch-clear-all-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-trash-can mr-1"></i>সব মুছুন
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div class="xl:col-span-6 space-y-4">
+          <div id="batch-drop-zone" class="bg-white rounded-3xl p-6 border-2 border-dashed border-indigo-300 hover:border-brand-500 transition text-center relative cursor-pointer group">
+            <input type="file" id="batch-file-input" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+            <div class="space-y-2">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-800">ছবি বা ডকুমেন্ট বেছে নিন (একসাথে ১০+ ছবি)</p>
+              <p class="text-xs text-slate-500">ক্লিক করুন বা টেনে এনে ছাড়ুন • JPG, PNG সাপোর্টেড</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-slate-700">ব্যাকগ্রাউন্ড:</span>
+                <button type="button" data-color="#ffffff" class="batch-bg-btn w-7 h-7 rounded-full bg-white border border-slate-300 ring-2 ring-brand-500 ring-offset-2 cursor-pointer" title="সাদা"></button>
+                <button type="button" data-color="#2563eb" class="batch-bg-btn w-7 h-7 rounded-full bg-blue-600 border border-blue-700 cursor-pointer" title="নীল"></button>
+                <button type="button" data-color="#60a5fa" class="batch-bg-btn w-7 h-7 rounded-full bg-sky-400 border border-sky-500 cursor-pointer" title="স্কাই-ব্লু"></button>
+                <button type="button" data-color="#e2e8f0" class="batch-bg-btn w-7 h-7 rounded-full bg-slate-200 border border-slate-300 cursor-pointer" title="অফিশিয়াল গ্রে"></button>
+                <input type="color" id="batch-custom-bg-picker" value="#ffffff" class="w-7 h-7 rounded-lg border border-slate-300 cursor-pointer p-0" title="অন্য রং" />
+              </div>
+
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 cursor-pointer">
+                <input type="checkbox" id="batch-enhance-toggle" checked class="rounded text-indigo-600 w-4 h-4 cursor-pointer" />
+                <span>AI এনহ্যান্স</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-600 mr-1">সব ছবিতে পাসপোর্ট:</span>
+                <button type="button" data-batch-all-passport="2" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-xs font-bold cursor-pointer">2</button>
+                <button type="button" data-batch-all-passport="4" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-xs font-bold cursor-pointer">4</button>
+                <button type="button" data-batch-all-passport="6" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-xs font-bold cursor-pointer">6</button>
+                <button type="button" data-batch-all-passport="8" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-xs font-bold cursor-pointer">8</button>
+              </div>
+              <button type="button" id="batch-all-stamp-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                + সবার স্ট্যাম্প
+              </button>
+            </div>
+          </div>
+
+          <div id="batch-items-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="xl:col-span-6 space-y-4">
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">সবার ছবির অবস্থা</h3>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                <input type="checkbox" id="batch-cut-marks-check" checked class="rounded text-brand-600" />
+                <span>কাটিং মার্ক</span>
+              </label>
+            </div>
+            <div id="batch-customer-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">কম্বাইন্ড A4 প্রিন্ট শিট</h3>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="batch-prev-page-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">‹</button>
+                <span id="batch-page-indicator" class="text-xs font-bold text-slate-700 px-1">পৃষ্ঠা 1 / 1</span>
+                <button type="button" id="batch-next-page-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">›</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-100 rounded-2xl p-3 flex justify-center border border-slate-200">
+              <canvas id="batch-sheet-preview-canvas" class="max-h-[480px] w-auto shadow-md bg-white rounded border border-slate-300"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button type="button" id="batch-download-jpg-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-image"></i><span>JPG সেভ</span>
+              </button>
+              <button type="button" id="batch-download-pdf-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-pdf"></i><span>PDF ডাউনলোড</span>
+              </button>
+              <button type="button" id="batch-print-btn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer">
+                <i class="fa-solid fa-print"></i><span id="batch-print-count-text">প্রিন্ট — 0টি কপি</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: JOINT / COUPLE PHOTO STUDIO (1.6" x 1.5") -->
+    <section id="joint-section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">যৌথ ছবি তৈরি (Joint / Couple Photo • ১.৬" × ১.৫")</h2>
+          <p class="text-xs text-slate-500 mt-0.5">দুজনের আলাদা ২টি ছবি দিন — স্বয়ংক্রিয়ভাবে ব্যাকগ্রাউন্ড রিমুভ হয়ে এক ফ্রেমে বসবে</p>
+        </div>
+        <button type="button" data-open-qr="joint" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-qrcode"></i><span>ফোন থেকে QR দিয়ে নিন</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">ব্যক্তি ১ (বাম পাশে)</span>
+                <span id="joint-p1-status" class="text-[11px] font-bold text-slate-400">ছবি দিন</span>
+              </div>
+              <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 text-center cursor-pointer transition">
+                <input type="file" id="joint-p1-input" accept="image/*" class="hidden" />
+                <img id="joint-p1-thumb" class="hidden w-20 h-24 mx-auto object-cover rounded-xl mb-2 border border-slate-200" alt="" />
+                <span class="text-xs font-bold text-brand-600">+ ছবি আপলোড</span>
+              </label>
+              <div class="space-y-1.5 text-[11px]">
+                <label class="flex justify-between text-slate-600"><span>জুম</span><input id="joint-p1-zoom" type="range" min="0.7" max="1.5" step="0.02" value="1" class="w-28" /></label>
+                <label class="flex justify-between text-slate-600"><span>উপর-নিচ</span><input id="joint-p1-y" type="range" min="-50" max="50" step="1" value="0" class="w-28" /></label>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">ব্যক্তি ২ (ডান পাশে)</span>
+                <span id="joint-p2-status" class="text-[11px] font-bold text-slate-400">ছবি দিন</span>
+              </div>
+              <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 text-center cursor-pointer transition">
+                <input type="file" id="joint-p2-input" accept="image/*" class="hidden" />
+                <img id="joint-p2-thumb" class="hidden w-20 h-24 mx-auto object-cover rounded-xl mb-2 border border-slate-200" alt="" />
+                <span class="text-xs font-bold text-brand-600">+ ছবি আপলোড</span>
+              </label>
+              <div class="space-y-1.5 text-[11px]">
+                <label class="flex justify-between text-slate-600"><span>জুম</span><input id="joint-p2-zoom" type="range" min="0.7" max="1.5" step="0.02" value="1" class="w-28" /></label>
+                <label class="flex justify-between text-slate-600"><span>উপর-নিচ</span><input id="joint-p2-y" type="range" min="-50" max="50" step="1" value="0" class="w-28" /></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">ব্যাকগ্রাউন্ড:</span>
+              <button type="button" data-color="#ffffff" class="joint-bg-btn w-7 h-7 rounded-full bg-white border border-slate-300 ring-2 ring-brand-500 ring-offset-2 cursor-pointer"></button>
+              <button type="button" data-color="#2563eb" class="joint-bg-btn w-7 h-7 rounded-full bg-blue-600 cursor-pointer"></button>
+              <button type="button" data-color="#60a5fa" class="joint-bg-btn w-7 h-7 rounded-full bg-sky-400 cursor-pointer"></button>
+              <button type="button" data-color="#e2e8f0" class="joint-bg-btn w-7 h-7 rounded-full bg-slate-200 cursor-pointer"></button>
+              <input type="color" id="joint-custom-bg" value="#ffffff" class="w-7 h-7 rounded-lg border border-slate-300 cursor-pointer p-0" />
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-indigo-800 cursor-pointer">
+              <input type="checkbox" id="joint-enhance-check" checked class="rounded text-indigo-600" />
+              <span>AI এনহ্যান্স</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">যৌথ ছবি প্রিভিউ (480×450 px • 300 DPI)</h3>
+            <select id="joint-sheet-copies" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="4">A4 শিটে ৪ কপি</option>
+              <option value="6" selected>A4 শিটে ৬ কপি</option>
+              <option value="8">A4 শিটে ৮ কপি</option>
+              <option value="12">A4 শিটে ১২ কপি</option>
+            </select>
+          </div>
+          <div class="bg-slate-100 rounded-2xl p-5 flex justify-center">
+            <canvas id="joint-preview-canvas" width="480" height="450" class="w-64 h-auto bg-white shadow-lg border border-slate-300 rounded"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="joint-download-jpg-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">সিঙ্গেল JPG</button>
+            <button type="button" id="joint-download-sheet-jpg-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">A4 শিট JPG</button>
+            <button type="button" id="joint-download-pdf-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">A4 PDF</button>
+            <button type="button" id="joint-print-btn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md cursor-pointer">সরাসরি প্রিন্ট</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ID CARD (NID) A4 STUDIO -->
+    <section id="nid-section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">আইডি কার্ড (NID / স্মার্ট কার্ড) A4 প্রিন্ট স্টুডিও</h2>
+          <p class="text-xs text-slate-500 mt-0.5">সামনে ও পেছনের ছবি আপলোড করুন — আসল মাপে (85.6×54mm) এক A4 পাতায় প্রিন্ট ও PDF</p>
+        </div>
+        <button type="button" data-open-qr="nid" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-qrcode"></i><span>ফোন থেকে QR দিয়ে নিন</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">১. সামনের অংশ (Front Side)</span>
+              <button type="button" id="nid-front-rotate-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold cursor-pointer">↻ ৯০° ঘোরান</button>
+            </div>
+            <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 text-center cursor-pointer transition">
+              <input type="file" id="nid-front-input" accept="image/*" class="hidden" />
+              <img id="nid-front-thumb" class="hidden max-h-28 mx-auto rounded-lg mb-2 border border-slate-200" alt="" />
+              <span class="text-xs font-bold text-brand-600">+ NID সামনের ছবি দিন</span>
+            </label>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">২. পেছনের অংশ (Back Side)</span>
+              <button type="button" id="nid-back-rotate-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold cursor-pointer">↻ ৯০° ঘোরান</button>
+            </div>
+            <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 text-center cursor-pointer transition">
+              <input type="file" id="nid-back-input" accept="image/*" class="hidden" />
+              <img id="nid-back-thumb" class="hidden max-h-28 mx-auto rounded-lg mb-2 border border-slate-200" alt="" />
+              <span class="text-xs font-bold text-brand-600">+ NID পেছনের ছবি দিন</span>
+            </label>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">A4 পেজ লেআউট:</label>
+              <select id="nid-layout-select" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+                <option value="stacked">উপরে-নিচে (১ সেট)</option>
+                <option value="side_by_side">পাশাপাশি (১ সেট)</option>
+                <option value="two_sets">২ সেট এক পাতায়</option>
+                <option value="four_sets">৪ সেট এক পাতায়</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">প্রিন্ট কালার মোড:</label>
+              <select id="nid-filter-select" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+                <option value="enhanced">পরিষ্কার রঙিন (Enhanced Color)</option>
+                <option value="photocopy">পরিষ্কার সাদা-কালো (Crisp Photocopy)</option>
+                <option value="original">আসল রঙিন (Original)</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="nid-border-check" checked class="rounded text-brand-600" />
+              <span>কার্ডের চারপাশে হালকা বর্ডার দিন</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">A4 প্রিন্ট প্রিভিউ</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="nid-download-jpg-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">JPG</button>
+              <button type="button" id="nid-download-pdf-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">PDF</button>
+              <button type="button" id="nid-print-btn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md cursor-pointer">প্রিন্ট করুন</button>
+            </div>
+          </div>
+          <div class="bg-slate-100 rounded-2xl p-4 flex justify-center">
+            <canvas id="nid-preview-canvas" class="max-h-[540px] w-auto bg-white shadow-md border border-slate-300 rounded"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: DOCUMENT A4 PERSPECTIVE SCANNER -->
+    <section id="docscan-section" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ডকুমেন্ট A4 স্ক্যানার ও সোজা করার টুল</h2>
+          <p class="text-xs text-slate-500 mt-0.5">বাঁকা হয়ে তোলা দলিল বা কাগজের ৪ কোণা টেনে সোজা A4 প্রিন্ট ও PDF তৈরি করুন</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">
+            <input type="file" id="docscan-file-input" accept="image/*" class="hidden" />
+            <span>+ ডকুমেন্ট ছবি দিন</span>
+          </label>
+          <button type="button" data-open-qr="docscan" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-qrcode mr-1"></i>ফোন QR
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-6 bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">৪ কোণা টেনে কাগজের মাপ ঠিক করুন:</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="docscan-rotate-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">↻ ৯০°</button>
+              <button type="button" id="docscan-reset-corners-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">রিসেট</button>
+            </div>
+          </div>
+          <div class="bg-slate-900 rounded-2xl p-3 flex justify-center overflow-hidden">
+            <canvas id="docscan-crop-canvas" class="max-w-full h-auto cursor-crosshair rounded"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="docscan-filter-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="magic_bw">ম্যাজিক স্ক্যান (সাদা কাগজ ও স্পষ্ট লেখা)</option>
+              <option value="bright_color">রঙিন পরিষ্কার (Bright Color)</option>
+              <option value="original">অরিজিনাল (Original)</option>
+            </select>
+            <button type="button" id="docscan-straighten-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+              সোজা করে A4-এ বসান
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">A4 ফাইনাল প্রিভিউ</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="docscan-download-jpg-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">JPG</button>
+              <button type="button" id="docscan-download-pdf-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">PDF</button>
+              <button type="button" id="docscan-print-btn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md cursor-pointer">প্রিন্ট</button>
+            </div>
+          </div>
+          <div class="bg-slate-100 rounded-2xl p-4 flex justify-center">
+            <canvas id="docscan-result-canvas" class="max-h-[520px] w-auto bg-white shadow-md border border-slate-300 rounded"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: UTILITY TOOLS (KB RESIZER & MULTI-IMAGE PDF) -->
+    <section id="utility-section" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">চাকরির ছবি / স্বাক্ষর রিসাইজ ও KB কমানো</h2>
+            <p class="text-xs text-slate-500 mt-0.5">সরকারি/চাকরির অনলাইন ফর্মের মাপ (300×300 / 300×80 px) ও নির্দিষ্ট KB সাইজ তৈরি করুন</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-resize-preset="job_photo" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-brand-600 text-white border-brand-600 cursor-pointer">চাকরির ছবি (300×300, ≤100KB)</button>
+            <button type="button" data-resize-preset="job_sig" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 cursor-pointer">স্বাক্ষর (300×80, ≤60KB)</button>
+            <button type="button" data-resize-preset="passport_digital" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 cursor-pointer">ডিজিটাল (600×750, ≤200KB)</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <label class="space-y-1"><span class="font-bold text-slate-600">প্রস্থ (px)</span><input id="util-width-input" type="number" value="300" class="w-full p-2 rounded-xl border border-slate-300 font-bold" /></label>
+            <label class="space-y-1"><span class="font-bold text-slate-600">উচ্চতা (px)</span><input id="util-height-input" type="number" value="300" class="w-full p-2 rounded-xl border border-slate-300 font-bold" /></label>
+            <label class="space-y-1"><span class="font-bold text-slate-600">সর্বোচ্চ KB</span><input id="util-kb-input" type="number" value="100" class="w-full p-2 rounded-xl border border-slate-300 font-bold" /></label>
+            <label class="space-y-1"><span class="font-bold text-slate-600">ফিট মোড</span>
+              <select id="util-fit-select" class="w-full p-2 rounded-xl border border-slate-300 font-bold bg-white">
+                <option value="cover">ফিল ক্রপ</option>
+                <option value="contain">সম্পূর্ণ ছবি</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-5 text-center cursor-pointer transition">
+            <input type="file" id="util-resize-file-input" accept="image/*" class="hidden" />
+            <span class="text-xs font-bold text-brand-600">+ ছবি আপলোড করে রিসাইজ ও KB কমান</span>
+          </label>
+
+          <div class="bg-slate-50 rounded-2xl p-4 text-center space-y-2 border border-slate-200">
+            <img id="util-resize-preview" class="hidden max-h-40 mx-auto rounded-lg border border-slate-300 bg-white" alt="" />
+            <p id="util-resize-stats" class="text-xs font-bold text-emerald-700"></p>
+            <button type="button" id="util-download-jpg-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-download mr-1"></i>রিসাইজড JPG ডাউনলোড
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">একাধিক ছবি থেকে ১টি PDF তৈরি</h2>
+              <p class="text-xs text-slate-500 mt-0.5">সার্টিফিকেট, কাগজপত্র বা স্ক্যান করা ছবিগুলো সাজিয়ে একসাথে A4 PDF বানান</p>
+            </div>
+            <button type="button" id="util-pdf-clear-btn" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">মুছুন</button>
+          </div>
+
+          <label class="block border-2 border-dashed border-indigo-300 hover:border-indigo-500 rounded-2xl p-5 text-center cursor-pointer transition">
+            <input type="file" id="util-pdf-files-input" multiple accept="image/*" class="hidden" />
+            <span class="text-xs font-bold text-indigo-600">+ একাধিক ছবি বেছে নিন (JPG / PNG)</span>
+          </label>
+
+          <div id="util-pdf-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+
+          <button type="button" id="util-build-pdf-btn" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer">
+            <i class="fa-solid fa-file-pdf mr-1.5"></i>A4 PDF তৈরি ও ডাউনলোড করুন
+          </button>
         </div>
       </div>
     </section>
@@ -1133,6 +1813,57 @@
     </section>
 
   </main>
+  </div>
+
+  <!-- PRINT SHEET OUTPUT CONTAINER (Used by PrintExportManager, Batch, Joint, NID, DocScan) -->
+  <div id="print-sheet-container" aria-hidden="true"></div>
+
+  <!-- QR PHONE UPLOAD MODAL -->
+  <div id="qr-upload-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-qrcode"></i></div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">ফোন থেকে ছবি নিন (Wi-Fi QR)</h3>
+            <p class="text-[11px] text-slate-500">পিসি ও ফোন একই Wi-Fi/হটস্পটে থাকতে হবে</p>
+          </div>
+        </div>
+        <button type="button" id="close-qr-modal-btn" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-center">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label for="qr-target-select" class="font-bold text-slate-700">ছবি কোথায় যাবে:</label>
+          <select id="qr-target-select" class="px-3 py-1.5 rounded-xl border border-slate-300 font-bold bg-white">
+            <option value="batch">ব্যাচ পাসপোর্ট (১০+)</option>
+            <option value="single">একক পাসপোর্ট এডিটর</option>
+            <option value="joint">যৌথ ছবি (Joint)</option>
+            <option value="nid">আইডি কার্ড (NID)</option>
+            <option value="docscan">ডকুমেন্ট A4 স্ক্যান</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 inline-flex flex-col items-center">
+          <canvas id="qr-code-canvas" width="220" height="220" class="rounded-lg bg-white"></canvas>
+          <p id="qr-session-status" class="text-[11px] font-semibold text-emerald-700 mt-2"></p>
+        </div>
+
+        <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-2 text-[11px]">
+          <code id="qr-url-display" class="flex-1 truncate text-slate-700 font-mono text-left px-1">...</code>
+          <button type="button" id="qr-copy-url-btn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">কপি</button>
+          <button type="button" id="qr-refresh-session-btn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">নতুন</button>
+        </div>
+
+        <div class="text-left space-y-1.5">
+          <div class="text-xs font-bold text-slate-700">প্রাপ্ত ছবি (<span id="qr-received-count">0</span>):</div>
+          <div id="qr-received-thumbs" class="flex flex-wrap gap-2 min-h-[32px]"></div>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button type="button" id="qr-modal-done-btn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FOOTER: APP DOCUMENTATION & CONTACT INFO -->
   <footer class="bg-white border-t border-slate-200 mt-12 py-10">
@@ -1619,6 +2350,10 @@
   <script src="js/print_export.js"></script>
   <script src="js/bijoy_converter.js"></script>
   <script src="js/composer.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/batch_studio.js"></script>
+  <script src="js/doc_tools.js"></script>
+  <script src="js/utility_tools.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

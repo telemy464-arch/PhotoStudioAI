@@ -214,6 +214,7 @@ class PrintExportManager {
     const container = document.getElementById('print-sheet-container');
     if (!container) return;
 
+    document.body.classList.remove('printing-compose');
     container.innerHTML = '';
     const img = document.createElement('img');
     img.src = sheetCanvas.toDataURL('image/jpeg', 0.95);

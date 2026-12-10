@@ -172,6 +172,24 @@ body {
   font-weight: 600;
 }
 
+/* Print Sheet Container (hidden offscreen on screen, full print area in @media print) */
+#print-sheet-container {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 210mm;
+  pointer-events: none;
+}
+
+/* Studio Dashboard & Sidebar Unique Styling */
+.studio-card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.studio-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -10px rgba(37, 99, 235, 0.16);
+}
+
 /* Print Specific Rules (@media print) */
 @media print {
   body * {
@@ -203,6 +221,7 @@ body {
     visibility: visible;
   }
   body:not(.printing-compose) #print-sheet-container {
+    display: block !important;
     position: absolute;
     left: 0;
     top: 0;
