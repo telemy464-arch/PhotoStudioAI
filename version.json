@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "PhotoStudio AI",
-  "release_date": "2026-12-11",
-  "changelog": "Added Unique Commercial Studio Dashboard, Batch Passport & Stamp Studio (10+ customers), Joint Photo (1.6x1.5), NID Card A4 Studio, 4-Corner Document A4 Scanner, Local Wi-Fi QR Phone Upload, Govt Job KB Resizer, and Multi-Image PDF Combiner",
+  "release_date": "2026-12-14",
+  "changelog": "Added Ready-Made Bangladeshi Documents & Photo CV Studio (10+ form-filled templates: Photo CV, Citizenship/Experience Cert, Affidavit, Land Bayna, Rent Agreement, Applications, Cash Memo with Word & SutonnyMJ export)",
   "repo_url": "https://github.com/telemy464-arch/PhotoStudioAI",
   "update_url": "https://raw.githubusercontent.com/telemy464-arch/PhotoStudioAI/main/version.json",
   "files_to_update": [
@@ -17,6 +17,7 @@
     "js/batch_studio.js",
     "js/doc_tools.js",
     "js/utility_tools.js",
+    "js/templates_studio.js",
     "js/app.js",
     "js/camera.js",
     "js/enhancer.js",

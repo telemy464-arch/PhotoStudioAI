@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nidSection = document.getElementById('nid-section');
   const docscanSection = document.getElementById('docscan-section');
   const utilitySection = document.getElementById('utility-section');
+  const templatesSection = document.getElementById('templates-section');
   const legacyModeTabs = document.getElementById('legacy-mode-tabs');
   const photoFileInput = document.getElementById('photo-file-input');
   const dropZone = document.getElementById('drop-zone');
@@ -202,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       nidSection,
       docscanSection,
       composeSection,
+      templatesSection,
       utilitySection,
     ].forEach((sec) => {
       if (sec) sec.classList.add('hidden');
@@ -229,6 +231,9 @@ document.addEventListener('DOMContentLoaded', () => {
       window.cameraManager?.stopCamera();
     } else if (mode === 'utility') {
       if (utilitySection) utilitySection.classList.remove('hidden');
+      window.cameraManager?.stopCamera();
+    } else if (mode === 'templates') {
+      if (templatesSection) templatesSection.classList.remove('hidden');
       window.cameraManager?.stopCamera();
     } else if (mode === 'upload') {
       if (tabUploadBtn) tabUploadBtn.className = TAB_ACTIVE_CLASS;
@@ -325,7 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (q.includes('nid') || q.includes('আইডি')) setMode('nid');
       else if (q.includes('ডকুমেন্ট') || q.includes('স্ক্যান')) setMode('docscan');
       else if (q.includes('হাতের') || q.includes('word')) setMode('compose', { composePreset: 'ocr_handwriting' });
-      else if (q.includes('cv') || q.includes('সিভি')) setMode('compose', { composePreset: 'biodata_cv' });
+      else if (q.includes('দলিল') || q.includes('প্রত্যয়ন') || q.includes('হলফনামা') || q.includes('রেডিমেড') || q.includes('টেমপ্লেট')) setMode('templates');
+      else if (q.includes('cv') || q.includes('সিভি')) setMode('templates');
       else if (q.includes('কাগজ') || q.includes('কম্পোজ')) setMode('compose');
       else if (q.includes('kb') || q.includes('pdf') || q.includes('টুল')) setMode('utility');
       else if (q.includes('পাসপোর্ট') || q.includes('ক্যামেরা')) setMode('upload');
