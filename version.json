@@ -1,8 +1,8 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "PhotoStudio AI",
   "release_date": "2026-12-14",
-  "changelog": "Added Ready-Made Bangladeshi Documents & Photo CV Studio (10+ form-filled templates: Photo CV, Citizenship/Experience Cert, Affidavit, Land Bayna, Rent Agreement, Applications, Cash Memo with Word & SutonnyMJ export)",
+  "changelog": "Added 1-Click Studio Suit/Blazer/Shirt/Hijab Wardrobe with alignment sliders, Free Online Cloud RMBG background removal mode, and fixed AI engine reprocessing",
   "repo_url": "https://github.com/telemy464-arch/PhotoStudioAI",
   "update_url": "https://raw.githubusercontent.com/telemy464-arch/PhotoStudioAI/main/version.json",
   "files_to_update": [
@@ -18,6 +18,7 @@
     "js/doc_tools.js",
     "js/utility_tools.js",
     "js/templates_studio.js",
+    "js/suit_overlay.js",
     "js/app.js",
     "js/camera.js",
     "js/enhancer.js",

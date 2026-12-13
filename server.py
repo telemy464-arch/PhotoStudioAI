@@ -373,32 +373,113 @@ def ai_compose():
         print(f"[!] ai_compose exception: {e}", flush=True)
         return jsonify({'success': False, 'error': str(e)}), 500
 
+def remove_bg_online_hf(image_bytes):
+    """
+    Free Zero-Key Online Background Removal via public Hugging Face Gradio Spaces.
+    Used when engine='online_free' or as an automatic online fallback if local rembg fails.
+    """
+    import requests
+    headers = {'User-Agent': 'PhotoStudioAI/2.2'}
+    b64_uri = 'data:image/jpeg;base64,' + base64.b64encode(image_bytes).decode('ascii')
+
+    spaces = [
+        ('https://not-lain-background-removal.hf.space', 'image', False),
+        ('https://briaai-bria-rmbg-1-4.hf.space', 'predict', True),
+    ]
+    for base_url, fn_name, wrap_file in spaces:
+        try:
+            payload = {
+                'data': [{'path': b64_uri, 'meta': {'_type': 'gradio.FileData'}}]
+                if wrap_file
+                else [b64_uri]
+            }
+            # Try Gradio 4+ /gradio_api/call/<fn>
+            for api_prefix in ['/gradio_api/call/', '/call/']:
+                call_res = requests.post(
+                    f'{base_url}{api_prefix}{fn_name}',
+                    json=payload,
+                    headers=headers,
+                    timeout=18,
+                )
+                if call_res.status_code != 200:
+                    continue
+                event_id = call_res.json().get('event_id')
+                if not event_id:
+                    continue
+                stream_res = requests.get(
+                    f'{base_url}{api_prefix}{fn_name}/{event_id}',
+                    headers=headers,
+                    timeout=45,
+                )
+                for line in stream_res.text.splitlines():
+                    if not line.startswith('data:'):
+                        continue
+                    try:
+                        parsed = json.loads(line[5:].strip())
+                    except Exception:
+                        continue
+                    if isinstance(parsed, list) and parsed:
+                        first = parsed[0]
+                        res_url = None
+                        if isinstance(first, dict):
+                            res_url = first.get('url')
+                        elif isinstance(first, list) and first and isinstance(first[0], dict):
+                            res_url = first[0].get('url')
+                        elif isinstance(first, str) and first.startswith('data:image'):
+                            return base64.b64decode(first.split(',', 1)[1])
+                        if res_url:
+                            dl = requests.get(res_url, headers=headers, timeout=25)
+                            if dl.status_code == 200 and dl.content:
+                                return dl.content
+        except Exception as e:
+            print(f"[!] Online RMBG Space {base_url} note: {e}", flush=True)
+    return None
+
+
 @app.route('/api/remove-bg', methods=['POST'])
 def remove_bg():
     file = request.files.get('image')
     if not file:
         return jsonify({'error': 'No image provided'}), 400
 
+    engine = (request.form.get('engine') or 'auto').strip().lower()
+    raw_bytes = file.read()
+    if not raw_bytes:
+        return jsonify({'error': 'Empty image'}), 400
+
+    # 1. Explicit Online Cloud Cut (or fallback if rembg is missing)
+    if engine == 'online_free':
+        out_bytes = remove_bg_online_hf(raw_bytes)
+        if out_bytes:
+            buf = io.BytesIO(out_bytes)
+            buf.seek(0)
+            return send_file(buf, mimetype='image/png')
+        # Fall back to local rembg if online service is temporarily unreachable
+        print("[*] Online RMBG busy, trying local rembg fallback...", flush=True)
+
+    # 2. Local Python rembg (u2net)
     try:
         session = get_rembg_session()
-        if not session and HAS_REMBG is False:
-            return jsonify({'error': 'rembg not available on server'}), 500
-
-        import rembg
-        input_image = Image.open(file.stream).convert('RGB')
-
-        if session:
-            output_image = rembg.remove(input_image, session=session)
-        else:
-            output_image = rembg.remove(input_image)
-
-        buf = io.BytesIO()
-        output_image.save(buf, format='PNG')
-        buf.seek(0)
-        return send_file(buf, mimetype='image/png')
+        if session or HAS_REMBG:
+            import rembg
+            input_image = Image.open(io.BytesIO(raw_bytes)).convert('RGB')
+            output_image = rembg.remove(input_image, session=session) if session else rembg.remove(input_image)
+            buf = io.BytesIO()
+            output_image.save(buf, format='PNG')
+            buf.seek(0)
+            return send_file(buf, mimetype='image/png')
     except Exception as e:
         print(f"[!] rembg processing error: {e}", file=sys.stderr, flush=True)
-        return jsonify({'error': str(e)}), 500
+
+    # 3. Online Fallback if local rembg wasn't available
+    if engine != 'online_free':
+        out_bytes = remove_bg_online_hf(raw_bytes)
+        if out_bytes:
+            buf = io.BytesIO(out_bytes)
+            buf.seek(0)
+            return send_file(buf, mimetype='image/png')
+
+    return jsonify({'error': 'Background removal failed on both local rembg and online fallback'}), 500
 
 def reconstruct_and_inpaint_skin(image_bytes, landmarks=None, box=None):
     """

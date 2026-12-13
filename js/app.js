@@ -30,6 +30,12 @@ document.addEventListener('DOMContentLoaded', () => {
     stampCropRect: null,
     currentSheetLayout: '4r_4_passport',
     showCutMarks: true,
+    suit: {
+      style: 'none',
+      scale: 1.0,
+      offsetY: 0,
+      offsetX: 0,
+    },
   };
 
   // DOM Elements
@@ -143,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cancelApiSettingsBtn = document.getElementById('cancel-api-settings-btn');
   const saveApiSettingsBtn = document.getElementById('save-api-settings-btn');
   const engineLocal = document.getElementById('engine-local');
+  const engineOnlineFree = document.getElementById('engine-online-free');
   const engineCloud = document.getElementById('engine-cloud');
   const apiKeyGroup = document.getElementById('api-key-group');
   const removebgApiKeyInput = document.getElementById('removebg-api-key-input');
@@ -648,6 +655,24 @@ document.addEventListener('DOMContentLoaded', () => {
       state.selectedBgColor,
       state.rawSourceImage
     );
+
+    // 2b. Apply 1-Click Studio Suit / Blazer / Hijab Wardrobe if selected
+    if (state.suit && state.suit.style !== 'none' && window.studioSuitWardrobe) {
+      pCanvas = window.studioSuitWardrobe.applyStudioSuit(
+        pCanvas,
+        state.passportCropRect,
+        state.adjustments,
+        state.selectedBgColor,
+        state.suit
+      );
+      sCanvas = window.studioSuitWardrobe.applyStudioSuit(
+        sCanvas,
+        state.stampCropRect,
+        state.adjustments,
+        state.selectedBgColor,
+        state.suit
+      );
+    }
 
     // 3. Apply AI HD Enhancement if active
     if (state.adjustments.aiEnhance && window.imageEnhancer) {
@@ -1203,6 +1228,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (engine === 'cloud') {
       engineCloud.checked = true;
       apiKeyGroup.classList.remove('hidden');
+    } else if (engine === 'online_free' && engineOnlineFree) {
+      engineOnlineFree.checked = true;
+      apiKeyGroup.classList.add('hidden');
     } else {
       engineLocal.checked = true;
       apiKeyGroup.classList.add('hidden');
@@ -1219,6 +1247,12 @@ document.addEventListener('DOMContentLoaded', () => {
     apiKeyGroup.classList.add('hidden');
   });
 
+  if (engineOnlineFree) {
+    engineOnlineFree.addEventListener('change', () => {
+      apiKeyGroup.classList.add('hidden');
+    });
+  }
+
   engineCloud.addEventListener('change', () => {
     apiKeyGroup.classList.remove('hidden');
   });
@@ -1229,25 +1263,85 @@ document.addEventListener('DOMContentLoaded', () => {
 
   saveApiSettingsBtn.addEventListener('click', async () => {
     const isCloud = engineCloud.checked;
+    const isOnlineFree = engineOnlineFree && engineOnlineFree.checked;
     const key = removebgApiKeyInput.value.trim();
 
     if (isCloud && !key) {
-      alert('অনুগ্রহ করে Remove.bg এর API Key প্রদান করুন অথবা বিল্ট-ইন অফলাইন এআই নির্বাচন করুন।');
+      alert('অনুগ্রহ করে Remove.bg এর API Key প্রদান করুন অথবা অটো/ফ্রি অনলাইন ইঞ্জিন নির্বাচন করুন।');
       return;
     }
 
-    const engine = isCloud ? 'cloud' : 'choke';
+    const engine = isCloud ? 'cloud' : isOnlineFree ? 'online_free' : 'auto';
     window.backgroundSegmenter.setApiSettings(key, engine);
     closeApiModal();
 
     // If an image is currently loaded, reprocess with chosen engine
     if (state.rawSourceImage) {
       showLoading('নতুন এআই ইঞ্জিন দিয়ে প্রসেসিং হচ্ছে...', 'পারফেক্ট পেন-কাট তৈরি হচ্ছে');
-      await renderBackgroundComposite();
+      await extractPersonCutout();
       updatePreviews();
       hideLoading();
     }
   });
+
+  // -------------------------------------------------------------
+  // 1-Click Studio Suit / Dress Wardrobe Controls
+  // -------------------------------------------------------------
+  const suitAdjustControls = document.getElementById('suit-adjust-controls');
+  const currentSuitNameEl = document.getElementById('current-suit-name');
+  const suitScaleSlider = document.getElementById('suit-scale-slider');
+  const suitYSlider = document.getElementById('suit-y-slider');
+  const suitXSlider = document.getElementById('suit-x-slider');
+
+  function selectSuitStyle(styleKey) {
+    state.suit.style = styleKey || 'none';
+    document.querySelectorAll('.suit-style-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-suit') === state.suit.style;
+      btn.className = active
+        ? 'suit-style-btn p-2 rounded-xl border-2 border-brand-600 bg-blue-50/60 text-[11px] font-bold text-slate-900 text-center cursor-pointer transition'
+        : 'suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition';
+    });
+
+    if (suitAdjustControls) {
+      if (state.suit.style === 'none') suitAdjustControls.classList.add('hidden');
+      else suitAdjustControls.classList.remove('hidden');
+    }
+    if (currentSuitNameEl && window.studioSuitWardrobe?.SUIT_STYLES[state.suit.style]) {
+      currentSuitNameEl.textContent = window.studioSuitWardrobe.SUIT_STYLES[state.suit.style].label;
+    }
+    updatePreviews();
+  }
+
+  document.querySelectorAll('.suit-style-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectSuitStyle(btn.getAttribute('data-suit'));
+    });
+  });
+
+  if (suitScaleSlider) {
+    suitScaleSlider.addEventListener('input', (e) => {
+      state.suit.scale = parseFloat(e.target.value);
+      const val = document.getElementById('suit-scale-val');
+      if (val) val.textContent = Math.round(state.suit.scale * 100) + '%';
+      updatePreviews();
+    });
+  }
+  if (suitYSlider) {
+    suitYSlider.addEventListener('input', (e) => {
+      state.suit.offsetY = parseInt(e.target.value, 10) || 0;
+      const val = document.getElementById('suit-y-val');
+      if (val) val.textContent = state.suit.offsetY + 'px';
+      updatePreviews();
+    });
+  }
+  if (suitXSlider) {
+    suitXSlider.addEventListener('input', (e) => {
+      state.suit.offsetX = parseInt(e.target.value, 10) || 0;
+      const val = document.getElementById('suit-x-val');
+      if (val) val.textContent = state.suit.offsetX + 'px';
+      updatePreviews();
+    });
+  }
 
   // -------------------------------------------------------------
   // Online AI Studio Assistant (Option B) Logic
@@ -1418,6 +1512,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (uploadAiPromptBox) uploadAiPromptBox.value = promptText;
       if (editorAiPromptBox) editorAiPromptBox.value = promptText;
+
+      // Also apply 1-Click Studio Suit directly onto the portrait when in editor!
+      if (state.currentMode === 'editor' && (presetKey === 'navy_suit' || presetKey === 'black_blazer' || presetKey === 'modest_hijab')) {
+        selectSuitStyle(presetKey);
+        showStudioToast('পোশাক যুক্ত হয়েছে!', 'নিচের "১-ক্লিক স্যুট-টাই" স্লাইডার দিয়ে সাইজ/অবস্থান সামঞ্জস্য করতে পারবেন।', 'success');
+      }
     });
   });
 

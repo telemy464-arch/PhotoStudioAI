@@ -94,7 +94,7 @@
 
         <button id="check-update-btn" type="button" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 border border-slate-200 shadow-sm transition cursor-pointer" title="সফটওয়্যার আপডেট চেক করুন">
           <i class="fa-solid fa-arrows-rotate text-indigo-600"></i>
-          <span id="nav-ver-text">v2.1.0</span>
+          <span id="nav-ver-text">v2.2.0</span>
           <span id="update-available-dot" class="w-2 h-2 rounded-full bg-rose-500 hidden animate-pulse"></span>
         </button>
 
@@ -1626,7 +1626,42 @@
             </div>
           </div>
 
-          <!-- 1. Background Color Selector -->
+          <!-- 1. Studio Suit & Dress Wardrobe (1-Click Offline Outfit) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-user-tie text-indigo-600"></i>
+                <span>১-ক্লিক স্যুট-টাই ও পোশাক পরিবর্তন (Studio Suit Wardrobe)</span>
+              </h2>
+              <span id="current-suit-name" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">আসল পোশাক</span>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" data-suit="none" class="suit-style-btn p-2 rounded-xl border-2 border-brand-600 bg-blue-50/50 text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">আসল পোশাক</button>
+              <button type="button" data-suit="navy_suit" class="suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">👔 নেভি স্যুট</button>
+              <button type="button" data-suit="black_blazer" class="suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">🧥 কালো ব্লেজার</button>
+              <button type="button" data-suit="charcoal_suit" class="suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">গ্রে স্যুট</button>
+              <button type="button" data-suit="white_shirt" class="suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">সাদা শার্ট</button>
+              <button type="button" data-suit="modest_hijab" class="suit-style-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 text-center cursor-pointer transition">🧕 হিজাব/ড্রেস</button>
+            </div>
+
+            <div id="suit-adjust-controls" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-[11px]">
+              <label class="space-y-1">
+                <div class="flex justify-between text-slate-600 font-semibold"><span>স্যুট সাইজ</span><span id="suit-scale-val">100%</span></div>
+                <input type="range" id="suit-scale-slider" min="0.75" max="1.35" step="0.02" value="1.0" class="w-full accent-indigo-600 cursor-pointer" />
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between text-slate-600 font-semibold"><span>উপরে / নিচে</span><span id="suit-y-val">0px</span></div>
+                <input type="range" id="suit-y-slider" min="-45" max="45" step="1" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between text-slate-600 font-semibold"><span>বামে / ডানে</span><span id="suit-x-val">0px</span></div>
+                <input type="range" id="suit-x-slider" min="-45" max="45" step="1" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. Background Color Selector -->
           <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -2226,16 +2261,24 @@
             <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
               <input type="radio" name="bg_engine" value="local" id="engine-local" checked class="text-brand-600" />
               <div>
-                <p class="font-semibold text-slate-800">বিল্ট-ইন অফলাইন এআই (ডিফল্ট - ১০০% ফ্রি)</p>
-                <p class="text-[11px] text-slate-500">কোনো কি লাগবে না, ডিফ্রিঞ্জ ফিল্টার সহ আনলিমিটেড ফ্রি</p>
+                <p class="font-semibold text-slate-800">অটো / লোকাল পেন-কাট AI (rembg u2net - সুপারিশকৃত)</p>
+                <p class="text-[11px] text-slate-500">কোনো Key লাগবে না, অফলাইন + অনলাইন অটো ফলব্যাক সহ</p>
+              </div>
+            </label>
+
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="bg_engine" value="online_free" id="engine-online-free" class="text-brand-600" />
+              <div>
+                <p class="font-semibold text-slate-800">সম্পূর্ণ অনলাইন ফ্রি AI কাটিং (Cloud RMBG)</p>
+                <p class="text-[11px] text-slate-500">কোনো API Key ছাড়াই অনলাইন AI সার্ভারে ব্যাকগ্রাউন্ড কাটিং</p>
               </div>
             </label>
 
             <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
               <input type="radio" name="bg_engine" value="cloud" id="engine-cloud" class="text-brand-600" />
               <div>
-                <p class="font-semibold text-slate-800">Remove.bg ক্লাউড এআই (Cloud API)</p>
-                <p class="text-[11px] text-slate-500">চুলের নিখুঁত কাটিংয়ের জন্য ফ্রি এপিআই কি ব্যবহার করুন</p>
+                <p class="font-semibold text-slate-800">Remove.bg ক্লাউড এআই (API Key)</p>
+                <p class="text-[11px] text-slate-500">চুলের নিখুঁত কাটিংয়ের জন্য Remove.bg API Key ব্যবহার করুন</p>
               </div>
             </label>
           </div>
@@ -2410,6 +2453,7 @@
   <script src="js/doc_tools.js"></script>
   <script src="js/utility_tools.js"></script>
   <script src="js/templates_studio.js"></script>
+  <script src="js/suit_overlay.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -17,7 +17,8 @@ class BackgroundSegmenter {
     this.pendingReject = null;
     this.currentMask = null;
     this.apiKey = localStorage.getItem('photo_ai_removebg_key') || '';
-    this.activeEngine = localStorage.getItem('photo_ai_engine') || 'auto'; // 'auto' | 'cloud' | 'local_browser'
+    this.activeEngine = localStorage.getItem('photo_ai_engine') || 'auto'; // 'auto' | 'online_free' | 'cloud' | 'local_browser'
+    if (this.activeEngine === 'choke') this.activeEngine = 'auto';
     this.edgeChokeAmount = 2; // Default 2px inward choke to slice off all edge halos/stains
     this.hasServerRembg = null; // Checked on startup
   }
@@ -62,14 +63,20 @@ class BackgroundSegmenter {
    */
   async removeBgWithServer(sourceImage) {
     const canvas = document.createElement('canvas');
-    canvas.width = sourceImage.naturalWidth || sourceImage.width;
-    canvas.height = sourceImage.naturalHeight || sourceImage.height;
+    const srcW = sourceImage.naturalWidth || sourceImage.width;
+    const srcH = sourceImage.naturalHeight || sourceImage.height;
+    // Cap huge phone photos to 1800px max dimension for fast upload & crisp 300 DPI cutout
+    const maxDim = 1800;
+    const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+    canvas.width = Math.round(srcW * scale);
+    canvas.height = Math.round(srcH * scale);
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(sourceImage, 0, 0);
+    ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
 
-    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.95));
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.94));
     const formData = new FormData();
     formData.append('image', blob, 'portrait.jpg');
+    formData.append('engine', this.activeEngine === 'online_free' ? 'online_free' : 'auto');
 
     const response = await fetch('/api/remove-bg', {
       method: 'POST',
@@ -82,17 +89,21 @@ class BackgroundSegmenter {
 
     const outBlob = await response.blob();
     const outImg = new Image();
-    await new Promise((res, rej) => {
-      outImg.onload = res;
-      outImg.onerror = rej;
-      outImg.src = URL.createObjectURL(outBlob);
-    });
-
-    const resultCanvas = document.createElement('canvas');
-    resultCanvas.width = canvas.width;
-    resultCanvas.height = canvas.height;
-    resultCanvas.getContext('2d').drawImage(outImg, 0, 0, canvas.width, canvas.height);
-    return resultCanvas;
+    const objUrl = URL.createObjectURL(outBlob);
+    try {
+      await new Promise((res, rej) => {
+        outImg.onload = res;
+        outImg.onerror = rej;
+        outImg.src = objUrl;
+      });
+      const resultCanvas = document.createElement('canvas');
+      resultCanvas.width = srcW;
+      resultCanvas.height = srcH;
+      resultCanvas.getContext('2d').drawImage(outImg, 0, 0, srcW, srcH);
+      return resultCanvas;
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
   }
 
   /**
